@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Notre Monde - Carte Interactive</title>
+    <style>
+        body { margin: 0; padding: 0; overflow: hidden; background-color: #000; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        
+        /* Titre flottant */
+        #ui-layer {
+            position: absolute;
+            top: 20px; left: 20px;
+            color: white;
+            z-index: 10;
+            pointer-events: none;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+        }
+        h1 { margin: 0; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; font-size: 1.5rem; }
+        p { color: #e2e8f0; font-size: 0.9rem; margin-top: 5px; max-width: 400px; line-height: 1.4; }
+
+        /* Bouton retour */
+        .back-btn {
+            position: absolute;
+            top: 20px; right: 20px;
+            color: white;
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+            z-index: 10;
+        }
+        .back-btn:hover { background: white; color: black; }
+    </style>
+    <script src="//unpkg.com/globe.gl"></script>
+</head>
+<body>
+
+    <div id="ui-layer">
+        <h1>Nos Escapades 🌍</h1>
+    </div>
+    <a href="index.html" class="back-btn">← Retour à l'accueil</a>
+
+    <div id="globeViz"></div>
+
+    <script>
+        // --- 1. Tes Destinations (Coordonnées mises à jour) ---
+        const myPlaces = [
+            { name: "Antalya", lat: 36.8841, lng: 30.7056, color: "#facc15" },   // Turquie (Jaune soleil)
+            { name: "Rimini", lat: 44.0678, lng: 12.5695, color: "#4ade80" },    // Italie (Vert)
+            { name: "Paris", lat: 48.8566, lng: 2.3522, color: "#60a5fa" },      // France (Bleu)
+            { name: "Budapest", lat: 47.4979, lng: 19.0402, color: "#f472b6" },  // Hongrie (Rose)
+            { name: "Rome", lat: 41.9028, lng: 12.4964, color: "#fb923c" },      // Italie (Orange)
+            { name: "Londres", lat: 51.5074, lng: -0.1278, color: "#a78bfa" }    // UK (Violet)
+        ];
+
+        // --- 2. Configuration du Globe ---
+        const world = Globe()
+            (document.getElementById('globeViz'))
+            
+            // TEXTURES : Terre claire (Blue Marble) + Espace
+            .globeImageUrl('//unpkg.com/three-globe/example/img/earth-blue-marble.jpg') 
+            .bumpImageUrl('//unpkg.com/three-globe/example/img/earth-topology.png')
+            .backgroundImageUrl('//unpkg.com/three-globe/example/img/night-sky.png') 
+            
+            // --- A. Les Points (Marqueurs) ---
+            .pointsData(myPlaces)
+            .pointAltitude(0.02)
+            .pointColor('color')
+            .pointRadius(0.5)
+            
+            // --- B. Les Étiquettes (Noms des villes) ---
+            .labelsData(myPlaces)
+            .labelLat(d => d.lat)
+            .labelLng(d => d.lng)
+            .labelText(d => d.name)
+            .labelSize(1.5)
+            .labelDotRadius(0.5)
+            .labelColor(() => 'white')
+            .labelResolution(2)
+            .labelAltitude(0.03)
+
+            // --- C. Effet "Atmosphère" ---
+            .atmosphereColor('#3b82f6')
+            .atmosphereAltitude(0.15)
+
+            // --- D. Anneaux animés ---
+            .ringsData(myPlaces)
+            .ringColor('color')
+            .ringMaxRadius(3)
+            .ringPropagationSpeed(2)
+            .ringRepeatPeriod(1000);
+
+        // --- 3. Réglages de la vue ---
+        // Rotation automatique douce
+        world.controls().autoRotate = true;
+        world.controls().autoRotateSpeed = 0.6;
+        
+        // La caméra commence centrée sur l'Europe pour voir la majorité des points
+        world.pointOfView({ lat: 45, lng: 10, altitude: 2.0 });
+
+        // Arrêter la rotation au clic
+        document.getElementById('globeViz').addEventListener('mousedown', () => {
+            world.controls().autoRotate = false;
+        });
+    </script>
+</body>
+</html>

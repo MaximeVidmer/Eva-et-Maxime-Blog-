@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nos Budgets & Activités 💸</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* --- STYLES SPÉCIFIQUES BUDGET --- */
+        body { padding-bottom: 100px; background-color: #f5f5f7; }
+        
+        .header-budget {
+            text-align: center;
+            padding: 120px 20px 60px 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .header-budget h1 { font-size: 3rem; margin-bottom: 10px; }
+        .header-budget p { color: #86868b; font-size: 1.2rem; }
+
+        .budget-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); /* Cartes un peu plus larges */
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .budget-card {
+            background: white;
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(0,0,0,0.02);
+        }
+
+        .budget-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+
+        /* En-tête */
+        .budget-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 15px;
+        }
+        
+        .city-name { font-size: 1.5rem; font-weight: 700; color: #1d1d1f; }
+        .trip-context { font-size: 0.85rem; color: #86868b; margin-top: 4px; }
+        .trip-tag { font-size: 0.75rem; font-weight: 600; padding: 4px 10px; border-radius: 6px; text-transform: uppercase; }
+        .trip-tag.high-season { background: #ffebeb; color: #ff3b30; }
+        .trip-tag.low-season { background: #e8f2ff; color: #0071e3; }
+        .trip-tag.mid-season { background: #fff5cc; color: #9a7d0a; }
+
+        /* Prix */
+        .total-price {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #1d1d1f;
+            margin-bottom: 20px;
+            letter-spacing: -1px;
+        }
+        .currency { font-size: 1rem; color: #86868b; font-weight: 500; margin-left: 5px; }
+
+        /* Liste dépenses */
+        .breakdown { list-style: none; padding: 0; margin-bottom: 25px; }
+        .breakdown li {
+            display: flex; justify-content: space-between; margin-bottom: 10px;
+            font-size: 0.9rem; color: #424245; padding-bottom: 8px; border-bottom: 1px dashed #f0f0f0;
+        }
+        .category-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; }
+        .dot-transport { background-color: #0071e3; }
+        .dot-hotel { background-color: #bf5af2; }
+        .dot-food { background-color: #34c759; }
+        .dot-fun { background-color: #ff9f0a; }
+
+        /* --- NOUVEAU : Section Activités --- */
+        .activities-section {
+            background: #f9f9fa;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: auto; /* Pousse vers le bas */
+        }
+        .activities-title {
+            font-size: 0.9rem; font-weight: 700; color: #1d1d1f; margin-bottom: 12px;
+            text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 6px;
+        }
+        .activity-item {
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 0.9rem; color: #424245; margin-bottom: 8px;
+        }
+        .activity-item:last-child { margin-bottom: 0; }
+        .stars { color: #ffcc00; font-size: 0.8rem; letter-spacing: 1px; }
+
+        /* Navbar */
+        .navbar { position: fixed; top: 0; width: 100%; height: 60px; background: rgba(255,255,255,0.8); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(0,0,0,0.1); display: flex; align-items: center; z-index: 100; }
+        .btn-back { margin-left: 20px; text-decoration: none; color: #1d1d1f; font-weight: 500; display: flex; align-items: center; gap: 5px; }
+        /* --- ANIMATION BULLE TITRE BUDGET --- */
+
+/* 1. L'animation qui déforme et bouge la bulle */
+@keyframes blobFloat {
+    0% { transform: translate(-50%, -50%) scale(1); border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; }
+    33% { transform: translate(-45%, -55%) scale(1.1); border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+    66% { transform: translate(-55%, -45%) scale(0.9); border-radius: 30% 70% 60% 40% / 50% 60% 30% 70%; }
+    100% { transform: translate(-50%, -50%) scale(1); border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; }
+}
+
+/* 2. On prépare le titre H1 pour recevoir la bulle */
+.header-budget h1 {
+    position: relative;
+    display: inline-block; /* Important pour que la bulle reste autour du texte */
+    z-index: 1; /* Le texte reste devant */
+}
+
+/* 3. La création de la bulle elle-même (le pseudo-élément ::before) */
+/* Remplace UNIQUEMENT la partie .header-budget h1::before par ceci : */
+
+.header-budget h1::before {
+    content: '';
+    position: absolute;
+    
+    /* On centre */
+    top: 50%; 
+    left: 50%;
+    
+    /* J'ai augmenté la taille (150% au lieu de 120%) pour que ça se voie bien autour */
+    width: 150%; 
+    height: 220%;
+    
+    /* COULEURS PLUS INTENSES : J'ai passé l'opacité de 0.15 à 0.45 */
+    background: linear-gradient(135deg, rgba(0, 113, 227, 0.45), rgba(175, 82, 222, 0.55));
+    
+    /* Un peu moins de flou pour que la forme soit plus distincte */
+    filter: blur(20px);
+    
+    /* Toujours derrière */
+    z-index: -1;
+    
+    /* Animation un peu plus rapide (6s au lieu de 8s) */
+    animation: blobFloat 6s ease-in-out infinite;
+}
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="btn-back"><i class="fas fa-chevron-left"></i> Retour</a>
+    </nav>
+
+    <div class="header-budget">
+        <h1>Transparence </h1>
+        <p>Le coût réel de nos voyages pour 2 personnes, et nos coups de cœur.</p>
+    </div>
+
+    <div class="budget-grid">
+
+        <div class="budget-card">
+    <div class="card-header">
+        <div class="city-info">
+            <h2>Budapest 🇭🇺</h2>
+            <div class="trip-meta">4 Nuits • Octobre</div>
+            <span class="season-tag tag-mid">Moyenne Saison</span>
+        </div>
+        <div class="price-badge">
+            <span class="total-price">1'050</span><span class="currency">CHF</span>
+            <div style="font-size: 0.75rem; color: #86868b; margin-top: 5px; text-align: right;">(Total pour 2 pers.)</div>
+        </div>
+    </div>
+
+    <div class="review-box">
+        <div class="review-header">
+            <span class="review-title">Notre verdict</span>
+            <span class="rating-badge">8/10</span>
+        </div>
+        <div class="review-content">
+            "Le meilleur rapport qualité/prix d'Europe ! On a tout fait à pied ou en tramway. La nourriture est copieuse et vraiment abordable."
+        </div>
+    </div>
+
+    <div class="card-body">
+        <ul class="expenses-list">
+            <li>
+                <span><span class="dot dot-transport"></span>Vols (EasyJet)</span> 
+                <div style="text-align: right;">
+                    <span>250 CHF</span>
+                    <div style="font-size: 0.7rem; color: #999;">Bagage cabine inclus</div>
+                </div>
+            </li>
+            <li>
+                <span><span class="dot dot-hotel"></span>Appart'Hôtel (7e arr.)</span> 
+                <div style="text-align: right;">
+                    <span>450 CHF</span>
+                    <div style="font-size: 0.7rem; color: #999;">~112 CHF / nuit</div>
+                </div>
+            </li>
+            <li>
+                <span><span class="dot dot-food"></span>Restos & Sorties</span> 
+                <div style="text-align: right;">
+                    <span>350 CHF</span>
+                    <div style="font-size: 0.7rem; color: #999;">~43 CHF / pers / jour</div>
+                </div>
+            </li>
+        </ul>
+
+        <hr style="border: 0; border-top: 1px dashed #eee; margin: 20px 0;">
+
+        <div class="activities-list">
+            <div class="act-title">✨ Détail des Activités</div>
+            
+            <div class="activity-row" style="display: block; margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px;">
+                    <span>🧖‍♂️ Thermes Széchenyi</span>
+                    <span>~30 CHF / pers</span>
+                </div>
+                <p style="font-size: 0.85rem; color: #666; line-height: 1.4; margin: 0;">
+                    Entrée journée + casier. <br>
+                    <em style="color: #0071e3;">Conseil :</em> Y aller à l'ouverture (7h-8h) pour avoir les bassins extérieurs vides pour les photos.
+                </p>
+            </div>
+
+            <div class="activity-row" style="display: block; margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px;">
+                    <span>🏰 Bastion des Pêcheurs</span>
+                    <span>Gratuit*</span>
+                </div>
+                <p style="font-size: 0.85rem; color: #666; line-height: 1.4; margin: 0;">
+                    L'accès aux balcons inférieurs est 100% gratuit et la vue est identique ! Payant uniquement pour la tourelle haute.
+                </p>
+            </div>
+
+            <div class="activity-row" style="display: block;">
+                <div style="display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px;">
+                    <span>🥂 Croisière Danube (Soir)</span>
+                    <span>~20 CHF / pers</span>
+                </div>
+                <p style="font-size: 0.85rem; color: #666; line-height: 1.4; margin: 0;">
+                    Avec verre de bienvenue. <br>
+                    <em style="color: #0071e3;">Le must :</em> Voir le Parlement illuminé depuis l'eau, c'est immanquable.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+        <div class="budget-card">
+    <div class="card-header">
+        <div class="city-info">
+            <h2>Paris 🇫🇷</h2>
+            <div class="trip-meta">5 Nuits • Nouvel An</div>
+            <span class="season-tag tag-high">Haute Saison</span>
+        </div>
+        <div class="price-badge">
+            <span class="total-price">2'450</span><span class="currency">CHF</span>
+            <div style="font-size: 0.75rem; color: #86868b; margin-top: 5px; text-align: right;">(Total pour 2 pers.)</div>
+        </div>
+    </div>
+
+    <div class="review-box">
+        <div class="review-header">
+            <span class="review-title">Notre verdict</span>
+            <span class="rating-badge">9/10</span>
+        </div>
+        <div class="review-content">
+            "La magie de Noël est bien là, mais le budget pique. Beaucoup de monde, il faut absolument réserver les restaurants des jours à l'avance."
+        </div>
+    </div>
+
+    <div class="card-body">
+        <ul class="expenses-list">
+            <li>
+                <span><span class="dot dot-transport"></span>TGV Lyria (Lausanne-Paris)</span> 
+                <div style="text-align: right;">
+                    <span>450 CHF</span>
+                    <div style="font-size: 0.7rem; color: #999;">Réservé 3 mois avant</div>
+                </div>
+            </li>
+            <li>
+                <span><span class="dot dot-hotel"></span>Hôtel (Arr. Panthéon)</span> 
+                <div style="text-align: right;">
+                    <span>1'100 CHF</span>
+                    <div style="font-size: 0.7rem; color: #999;">~220 CHF / nuit</div>
+                </div>
+            </li>
+            <li>
+                <span><span class="dot dot-food"></span>Repas de Fêtes & Brunchs</span> 
+                <div style="text-align: right;">
+                    <span>600 CHF</span>
+                    <div style="font-size: 0.7rem; color: #999;">Menus de fête majorés</div>
+                </div>
+            </li>
+        </ul>
+
+        <hr style="border: 0; border-top: 1px dashed #eee; margin: 20px 0;">
+
+        <div class="activities-list">
+            <div class="act-title">✨ Détail des Activités</div>
+            
+            <div class="activity-row" style="display: block; margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px;">
+                    <span>🎄 Vitrines & Illuminations</span>
+                    <span>Gratuit</span>
+                </div>
+                <p style="font-size: 0.85rem; color: #666; line-height: 1.4; margin: 0;">
+                    Boulevard Haussmann & Champs-Élysées. <br>
+                    <em style="color: #ff3b30;">Conseil :</em> Évitez le samedi après-midi ! Allez-y après 20h pour en profiter calmement.
+                </p>
+            </div>
+
+            <div class="activity-row" style="display: block; margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px;">
+                    <span>🎨 Montmartre</span>
+                    <span>Gratuit</span>
+                </div>
+                <p style="font-size: 0.85rem; color: #666; line-height: 1.4; margin: 0;">
+                    Balade Place du Tertre et Sacré-Cœur. <br>
+                    <em style="color: #ff3b30;">Le spot :</em> La "Maison Rose" pour la photo Instagram parfaite.
+                </p>
+            </div>
+
+            <div class="activity-row" style="display: block;">
+                <div style="display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px;">
+                    <span>🚢 Croisière Seine (Nuit)</span>
+                    <span>~15 CHF / pers</span>
+                </div>
+                <p style="font-size: 0.85rem; color: #666; line-height: 1.4; margin: 0;">
+                    Vedettes du Pont Neuf. <br>
+                    <em style="color: #ff3b30;">Timing :</em> Visez l'heure pile pour voir la Tour Eiffel scintiller depuis le bateau.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+       <div class="budget-card">
+    <div class="card-header">
+        <div class="city-info">
+            <h2>Londres 🇬🇧</h2>
+            <div class="trip-meta">3 Nuits • Pâques</div>
+            <span class="season-tag tag-high">Week-end Férié</span>
+        </div>
+        <div class="price-badge">
+            <span class="total-price">1'600</span><span class="currency">CHF</span>
+            <div style="font-size: 0.75rem; color: #86868b; margin-top: 5px; text-align: right;">(Total pour 2 pers.)</div>
+        </div>
+    </div>
+
+    <div class="review-box">
+        <div class="review-header">
+            <span class="review-title">Notre verdict</span>
+            <span class="rating-badge">10/10</span>
+        </div>
+        <div class="review-content">
+            "Une énergie folle ! On a adoré les marchés et la diversité des quartiers. Le logement est hors de prix, mais l'ambiance des pubs et la gratuité des musées compensent."
+        </div>
+    </div>
+
+    <div class="card-body">
+        <ul class="expenses-list">
+            <li>
+                <span><span class="dot dot-transport"></span>Vols / Eurostar</span> 
+                <div style="text-align: right;">
+                    <span>400 CHF</span>
+                    <div style="font-size: 0.7rem; color: #999;">Réservé tôt (impératif)</div>
+                </div>
+            </li>
+            <li>
+                <span><span class="dot dot-hotel"></span>Logement (Zone 2)</span> 
+                <div style="text-align: right;">
+                    <span>650 CHF</span>
+                    <div style="font-size: 0.7rem; color: #999;">~215 CHF / nuit (Standard)</div>
+                </div>
+            </li>
+            <li>
+                <span><span class="dot dot-food"></span>Pubs, Brunchs & Oyster</span> 
+                <div style="text-align: right;">
+                    <span>550 CHF</span>
+                    <div style="font-size: 0.7rem; color: #999;">Transports inclus (~10£/j)</div>
+                </div>
+            </li>
+        </ul>
+
+        <hr style="border: 0; border-top: 1px dashed #eee; margin: 20px 0;">
+
+        <div class="activities-list">
+            <div class="act-title">✨ Détail des Activités</div>
+            
+            <div class="activity-row" style="display: block; margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px;">
+                    <span>🏙️ Sky Garden (Vue)</span>
+                    <span>Gratuit !</span>
+                </div>
+                <p style="font-size: 0.85rem; color: #666; line-height: 1.4; margin: 0;">
+                    La meilleure vue de Londres (mieux que le Shard payant). <br>
+                    <em style="color: #5856d6;">Astuce :</em> Les billets gratuits sortent le lundi matin pour 3 semaines plus tard. À ne pas rater.
+                </p>
+            </div>
+
+            <div class="activity-row" style="display: block; margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px;">
+                    <span>🛍️ Camden Market</span>
+                    <span>Gratuit</span>
+                </div>
+                <p style="font-size: 0.85rem; color: #666; line-height: 1.4; margin: 0;">
+                    Balade dans les écuries transformées. <br>
+                    <em style="color: #5856d6;">Le spot :</em> Manger un "Cheese Wheel Pasta" au food market (~12£).
+                </p>
+            </div>
+
+            <div class="activity-row" style="display: block;">
+                <div style="display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px;">
+                    <span>🎡 London Eye</span>
+                    <span>~38 CHF / pers</span>
+                </div>
+                <p style="font-size: 0.85rem; color: #666; line-height: 1.4; margin: 0;">
+                    La grande roue iconique. <br>
+                    <em style="color: #5856d6;">Conseil :</em> Réservez le créneau "Sunset" pour voir la ville s'allumer.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+        <div class="budget-card">
+    <div class="card-header">
+        <div class="city-info">
+            <h2>Rome 🇮🇹</h2>
+            <div class="trip-meta">4 Nuits • Février</div>
+            <span class="season-tag tag-low">Basse Saison</span>
+        </div>
+        <div class="price-badge">
+            <span class="total-price">1'350</span><span class="currency">CHF</span>
+            <div style="font-size: 0.75rem; color: #86868b; margin-top: 5px; text-align: right;">(Total pour 2 pers.)</div>
+        </div>
+    </div>
+
+    <div class="review-box">
+        <div class="review-header">
+            <span class="review-title">Notre verdict</span>
+            <span class="rating-badge">9.5/10</span>
+        </div>
+        <div class="review-content">
+            "Un musée à ciel ouvert. Partir hors saison (février) était la meilleure stratégie : météo douce (15°C) et surtout beaucoup moins de foule au Vatican !"
+        </div>
+    </div>
+
+    <div class="card-body">
+        <ul class="expenses-list">
+            <li>
+                <span><span class="dot dot-transport"></span>Vols (Direct)</span> 
+                <div style="text-align: right;">
+                    <span>300 CHF</span>
+                    <div style="font-size: 0.7rem; color: #999;">1 bagage en soute</div>
+                </div>
+            </li>
+            <li>
+                <span><span class="dot dot-hotel"></span> Chambre d'hôte, fontaine de Trevi</span> 
+                <div style="text-align: right;">
+                    <span>500 CHF</span>
+                    <div style="font-size: 0.7rem; color: #999;">~125 CHF / nuit (Charme)</div>
+                </div>
+            </li>
+            <li>
+                <span><span class="dot dot-food"></span>Trattorias & Gelato</span> 
+                <div style="text-align: right;">
+                    <span>550 CHF</span>
+                    <div style="font-size: 0.7rem; color: #999;">La cuisine est incroyable !</div>
+                </div>
+            </li>
+        </ul>
+
+        <hr style="border: 0; border-top: 1px dashed #eee; margin: 20px 0;">
+
+        <div class="activities-list">
+            <div class="act-title">✨ Détail des Activités</div>
+            
+            <div class="activity-row" style="display: block; margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px;">
+                    <span>🏛️ Colisée & Forum</span>
+                    <span>~20 CHF / pers</span>
+                </div>
+                <p style="font-size: 0.85rem; color: #666; line-height: 1.4; margin: 0;">
+                    Ticket combiné 24h. <br>
+                    <em style="color: #ff9500;">Conseil :</em> Commencez par l'entrée du Forum Romain (Palatin) pour éviter la queue immense du Colisée.
+                </p>
+            </div>
+
+            <div class="activity-row" style="display: block; margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px;">
+                    <span>🎨 Musées du Vatican</span>
+                    <span>~25 CHF / pers</span>
+                </div>
+                <p style="font-size: 0.85rem; color: #666; line-height: 1.4; margin: 0;">
+                    Chapelle Sixtine incluse. <br>
+                    <em style="color: #ff9500;">Impératif :</em> Réservez en ligne 3 semaines avant, sinon 3h d'attente garanties !
+                </p>
+            </div>
+
+            <div class="activity-row" style="display: block;">
+                <div style="display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px;">
+                    <span>⛲ Fontaine de Trévi</span>
+                    <span>Gratuit</span>
+                </div>
+                <p style="font-size: 0.85rem; color: #666; line-height: 1.4; margin: 0;">
+                    Le spot iconique. <br>
+                    <em style="color: #ff9500;">Secret :</em> Allez-y à 7h00 du matin ou après minuit pour l'avoir (presque) pour vous seul.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+        <div class="budget-card">
+    <div class="card-header">
+        <div class="city-info">
+            <h2>Antalya 🇹🇷</h2>
+            <div class="trip-meta">1 Semaine • Août</div>
+            <span class="season-tag tag-high" style="background: #fff5cc; color: #ff9f0a;">Plein Soleil ☀️</span>
+        </div>
+        <div class="price-badge">
+            <span class="total-price">2'100</span><span class="currency">CHF</span>
+            <div style="font-size: 0.75rem; color: #86868b; margin-top: 5px; text-align: right;">(Total pour 2 pers.)</div>
+        </div>
+    </div>
+
+    <div class="review-box">
+        <div class="review-header">
+            <span class="review-title">Notre verdict</span>
+            <span class="rating-badge">8.5/10</span>
+        </div>
+        <div class="review-content">
+            "Détente absolue. Les resorts 'All-Inclusive' sont incroyables et l'hospitalité turque n'est pas un mythe. Attention : il fait très chaud en août (35°C+) !"
+        </div>
+    </div>
+
+    <div class="card-body">
+        <ul class="expenses-list">
+            <li>
+                <span><span class="dot dot-transport"></span>Vols (Pegasus/Turkish)</span> 
+                <div style="text-align: right;">
+                    <span>600 CHF</span>
+                    <div style="font-size: 0.7rem; color: #999;">Bagages en soute inclus</div>
+                </div>
+            </li>
+            <li>
+                <span><span class="dot dot-hotel"></span>Resort 5* (Lara Beach)</span> 
+                <div style="text-align: right;">
+                    <span>1'100 CHF</span>
+                    <div style="font-size: 0.7rem; color: #999;">Formule Tout Inclus à volonté</div>
+                </div>
+            </li>
+            <li>
+                <span><span class="dot dot-fun"></span>Excursions & Shopping</span> 
+                <div style="text-align: right;">
+                    <span>400 CHF</span>
+                    <div style="font-size: 0.7rem; color: #999;">Bazar & Activités nautiques</div>
+                </div>
+            </li>
+        </ul>
+
+        <hr style="border: 0; border-top: 1px dashed #eee; margin: 20px 0;">
+
+        <div class="activities-list">
+            <div class="act-title">✨ Détail des Activités</div>
+            
+            <div class="activity-row" style="display: block; margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px;">
+                    <span>🏰 Kaleiçi (Vieille Ville)</span>
+                    <span>Gratuit</span>
+                </div>
+                <p style="font-size: 0.85rem; color: #666; line-height: 1.4; margin: 0;">
+                    Dédale de rues ottomanes et Porte d'Hadrien. <br>
+                    <em style="color: #ff9f0a;">Shopping :</em> C'est ici qu'il faut négocier les souvenirs (divisez le prix annoncé par 2 !).
+                </p>
+            </div>
+
+            <div class="activity-row" style="display: block; margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px;">
+                    <span>🌊 Chutes de Duden</span>
+                    <span>~3 CHF / pers</span>
+                </div>
+                <p style="font-size: 0.85rem; color: #666; line-height: 1.4; margin: 0;">
+                    Parc naturel très rafraîchissant. <br>
+                    <em style="color: #ff9f0a;">Le spot :</em> Ne ratez pas la chute "Basse" qui se jette directement dans la mer (vue gratuite depuis la falaise).
+                </p>
+            </div>
+
+            <div class="activity-row" style="display: block;">
+                <div style="display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px;">
+                    <span>🚤 Journée Bateau (Green Canyon)</span>
+                    <span>~45 CHF / pers</span>
+                </div>
+                <p style="font-size: 0.85rem; color: #666; line-height: 1.4; margin: 0;">
+                    Navigation sur lac émeraude + repas inclus. <br>
+                    <em style="color: #ff9f0a;">Conseil :</em> À réserver via une agence locale en ville plutôt qu'à l'hôtel (souvent 2x moins cher).
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+        <div class="budget-card">
+    <div class="card-header">
+        <div class="city-info">
+            <h2>Rimini 🇮🇹</h2>
+            <div class="trip-meta">1 Semaine • Août</div>
+            <span class="season-tag tag-high" style="background: #e3f2fd; color: #0071e3;">Plage & Fête 🌊</span>
+        </div>
+        <div class="price-badge">
+            <span class="total-price">1'700</span><span class="currency">CHF</span>
+            <div style="font-size: 0.75rem; color: #86868b; margin-top: 5px; text-align: right;">(Total pour 2 pers.)</div>
+        </div>
+    </div>
+
+    <div class="review-box">
+        <div class="review-header">
+            <span class="review-title">Notre verdict</span>
+            <span class="rating-badge">7/10</span>
+        </div>
+        <div class="review-content">
+            "L'ambiance est festive et très familiale. Attention : en Italie, les plages sont majoritairement privées (payantes). Notre coup de cœur reste l'escapade à Saint-Marin."
+        </div>
+    </div>
+
+    <div class="card-body">
+        <ul class="expenses-list">
+            <li>
+                <span><span class="dot dot-transport"></span>Transport (Voiture)</span> 
+                <div style="text-align: right;">
+                    <span>300 CHF</span>
+                    <div style="font-size: 0.7rem; color: #999;">Essence & Péages (Roadtrip)</div>
+                </div>
+            </li>
+            <li>
+                <span><span class="dot dot-hotel"></span>Hôtel (Demi-Pension)</span> 
+                <div style="text-align: right;">
+                    <span>900 CHF</span>
+                    <div style="font-size: 0.7rem; color: #999;">~128 CHF / nuit</div>
+                </div>
+            </li>
+            <li>
+                <span><span class="dot dot-food"></span>Restos & Piadinas</span> 
+                <div style="text-align: right;">
+                    <span>600 CHF</span>
+                    <div style="font-size: 0.7rem; color: #999;">Glaces & Aperitivo inclus</div>
+                </div>
+            </li>
+        </ul>
+
+        <hr style="border: 0; border-top: 1px dashed #eee; margin: 20px 0;">
+
+        <div class="activities-list">
+            <div class="act-title">✨ Détail des Activités</div>
+            
+            <div class="activity-row" style="display: block; margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px;">
+                    <span>🇸🇲 Saint-Marin (Visite)</span>
+                    <span>Gratuit</span>
+                </div>
+                <p style="font-size: 0.85rem; color: #666; line-height: 1.4; margin: 0;">
+                    Plus vieille république du monde. <br>
+                    <em style="color: #0071e3;">Bon plan :</em> Le shopping y est détaxé (parfums, lunettes). Montez en téléphérique pour la vue (~5€).
+                </p>
+            </div>
+
+            <div class="activity-row" style="display: block; margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px;">
+                    <span>🏖️ Transats (Bagno)</span>
+                    <span>~25 CHF / jour</span>
+                </div>
+                <p style="font-size: 0.85rem; color: #666; line-height: 1.4; margin: 0;">
+                    Location de 2 transats + parasol. <br>
+                    <em style="color: #0071e3;">Astuce :</em> Négociez un prix "semaine" dès le premier jour pour économiser jusqu'à 20%.
+                </p>
+            </div>
+
+            <div class="activity-row" style="display: block;">
+                <div style="display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px;">
+                    <span>🇮🇹 Italia in Miniatura</span>
+                    <span>~24 CHF / pers</span>
+                </div>
+                <p style="font-size: 0.85rem; color: #666; line-height: 1.4; margin: 0;">
+                    Parc avec 270 monuments miniatures. <br>
+                    <em style="color: #0071e3;">Alternative gratuite :</em> Le quartier "Borgo San Giuliano" avec ses murales colorés (quartier de Fellini).
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

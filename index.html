@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Découvrez nos escapades et voyages autour du monde. Carnet de voyage digital avec nos plus belles photos et aventures.">
+    <meta name="keywords" content="voyage, escapade, carnet de voyage, aventure">
+    <title>Nos escapades - Carnet de voyage</title>
+    
+    <link rel="stylesheet" href="style.css">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-content">
+            <a href="#" class="logo">Nos escapades</a>
+            
+            <ul class="nav-links desktop-menu">
+                <li><a href="voyages.html">Voyages</a></li>
+                <li>
+                    <a href="https://youtube.com/@eva-maxime?si=PaLFLg5qPlYp0U82" target="_blank" class="btn-youtube">
+                        <i class="fab fa-youtube"></i> S'abonner
+                    </a>
+                </li>
+            </ul>
+
+            <div class="menu-icon" onclick="toggleMenu()">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+
+        <div class="mobile-menu-overlay" id="mobileMenu">
+            <span class="close-btn" onclick="toggleMenu()">×</span>
+            <ul class="mobile-links">
+                <li><a href="voyages.html" onclick="toggleMenu()">Voyages</a></li>
+                <li><a href="https://youtube.com/@eva-maxime?si=PaLFLg5qPlYp0U82" target="_blank" style="color: #FF0000;">S'abonner sur YouTube</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <header class="hero fade-in">
+        <div class="hero-text">
+            <h1 class="hero-title">Notre <span class="accent enter">carnet</span><br>de voyage digital</h1>
+            <p>Découvertes, images et sons du bout du monde</p>
+        </div>
+        <div class="hero-image-container">
+            <img src="images/7F25F030-6CF1-414F-A092-1FAA3F02F102.jpeg" alt="Nous deux en voyage" class="interactive-media">
+        </div>
+        <!-- Scroll indicator: invite l'utilisateur à descendre -->
+        <a href="#about" class="scroll-indicator" aria-label="Descendre vers le contenu">
+            <span class="scroll-dot" aria-hidden="true"></span>
+        </a>
+    </header>
+
+    <section id="about" class="about-section fade-in">
+        <div class="about-content">
+            <div class="about-text">
+                <span class="tag-blue">Qui sommes-nous ?</span>
+                <h2>Juste nous deux,<br>et le monde.</h2>
+                <p>Bienvenue sur notre carnet de bord digital. Ici, pas de filtres, juste nos petites aventures. Nous avons créé cet espace pour partager avec vous nos rires, nos galères et ces paysages qui nous coupent le souffle.</p>
+            </div>
+            <div class="about-image">
+                <img src="images/IMG_2634.gif" alt="Portrait couple" class="interactive-media">
+            </div>
+        </div>
+    </section>
+
+
+
+    <section class="fun-section fade-in">
+    <div class="fun-container">
+        <div class="fun-media-wrapper">
+            
+            <div class="fun-media tilted">
+                <img 
+                    src="images/IMG_6618.JPG" 
+                    alt="Les coulisses" 
+                    style="width: 100%; height: 100%; object-fit: cover; border-radius: 16px;"
+                >
+                
+                <img src="images/IMG_6612.jpeg" alt="Photo drôle" class="fun-overlay" aria-hidden="true">
+            </div>
+
+            <div class="fun-text">
+                <h3>Les coulisses ;)</h3>
+                <p>Parce que voyager, c'est aussi se perdre, rater le bus, et avoir des fous rires incontrôlables.</p>
+                <p style="font-size: 0.9rem; color: #a1a1a6; margin-top: 10px;">(Promis, on vous montre tout !)</p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+    <section class="bento-grid fade-in" id="bento">
+        
+        <a href="https://youtu.be/a3XHwoW2eA0" target="_blank" class="card card-full rome-card dark-mode podcast-banner">
+    
+    <div class="podcast-bg-anim"><i class="fab fa-youtube"></i></div>
+    
+    <div class="podcast-content-wide">
+        <div class="podcast-info">
+            <span class="tag" style="color: #4dff4d; font-weight: 800;"> Nouveau Vlog Disponible !</span>
+            
+            <h3>Vlog #1 : Rome 🇮🇹</h3>
+            <p style="color: #e0e0e0; max-width: 520px;">
+                Notre premier épisode est en ligne ! Embarquez avec nous pour la Dolce Vita....:)
+            </p>
+        </div>
+        
+        <div class="audio-player-btn" aria-hidden="true" style="background: #ff0000; color: white; border: none;">
+            <i class="fas fa-play"></i>
+        </div>
+    </div>
+</a>
+
+        
+
+        <a href="worldmap.html" target="_blank" class="card card-full globe-card">
+            <div class="space-bg">
+                <div class="stars"></div>
+                <div class="stars2"></div>
+            </div>
+            <div class="globe-content">
+                <div class="globe-visual">
+                    <div class="globe-wrapper">
+                        <div class="planet-earth">
+                            <div class="earth-glow"></div>
+                            <div class="earth-surface">
+                                <div class="continent continent-1"></div>
+                                <div class="continent continent-2"></div>
+                                <div class="continent continent-3"></div>
+                                <div class="continent continent-4"></div>
+                            </div>
+                            <div class="earth-shadow"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="globe-info">
+                    <span class="tag-space">Exploration</span>
+                    <h3>Notre Monde à deux </h3>
+                    <p>Visualisez tous nos voyages sur le globe interactif.</p>
+                    <div class="btn-space">Lancer la 3D <i class="fas fa-external-link-alt"></i></div>
+                </div>
+            </div>
+        </a>
+
+        <a href="budget.html" target="_blank" class="card card-full budget-card-anim">
+            <div class="floating-bills">
+                <div class="bill bill-1">CHF</div>
+                <div class="bill bill-2"></div>
+                <div class="bill bill-3"></div>
+            </div>
+            <div class="budget-content">
+                <span class="tag">Transparence</span>
+                <h3>Combien ça coûte ?</h3>
+                <p>Analyse détaillée de nos dépenses.</p>
+                <div class="budget-cta">Voir les chiffres →</div>
+            </div>
+        </a>
+
+    </section>
+
+    <footer>
+        <p>Fait avec ❤️ • Nos escapades.</p>
+    </footer>
+
+    <div id="videoModal" class="video-modal" aria-hidden="true">
+        <div class="video-modal-backdrop"></div>
+        <div class="video-modal-content" role="dialog" aria-modal="true" aria-label="Lecture vidéo">
+            <button class="modal-close" aria-label="Fermer la vidéo">×</button>
+            <div class="youtube-modal-container">
+                </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="animations.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nos Escapades - L'historique</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* --- 1. BASE (Même style Apple que l'accueil) --- */
+        :root {
+            --bg-color: #f5f5f7;
+            --text-main: #1d1d1f;
+            --text-secondary: #86868b;
+            --white: #ffffff;
+            --radius: 20px;
+            --shadow: 0 4px 24px rgba(0,0,0,0.08);
+            --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            font-family: var(--font-stack);
+            color: var(--text-main);
+            margin: 0;
+            padding-bottom: 100px;
+        }
+
+        /* --- 2. NAVIGATION SIMPLIFIÉE --- */
+        .navbar {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+        .nav-title { font-weight: 600; font-size: 1.2rem; text-decoration: none; color: var(--text-main); }
+        .btn-back { position: absolute; left: 20px; color: var(--text-secondary); text-decoration: none; font-size: 0.9rem; }
+
+        /* --- 3. CONTENEUR DES VOYAGES --- */
+        .timeline-container {
+            max-width: 800px;
+            margin: 100px auto 0 auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 40px; /* Espace entre les voyages */
+        }
+
+        /* --- 4. STYLE DES CARTES VOYAGE --- */
+        .trip-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            display: flex; /* Image à gauche, texte à droite */
+            height: 300px;
+            transition: transform 0.3s ease;
+        }
+
+        .trip-card:hover { transform: translateY(-5px); }
+
+        .trip-img {
+            width: 45%;
+            object-fit: cover;
+        }
+
+        .trip-content {
+            width: 55%;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Badge pour l'année */
+        .trip-year {
+            display: inline-block;
+            background: #f5f5f7;
+            color: var(--text-secondary);
+            padding: 5px 12px;
+            border-radius: 99px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            width: fit-content;
+            margin-bottom: 15px;
+        }
+
+        .trip-year.future { background: #e8f2ff; color: #0071e3; } /* Bleu pour le futur */
+
+        h2 { font-size: 2rem; margin: 0 0 10px 0; letter-spacing: -0.01em; }
+        
+        p { color: var(--text-secondary); line-height: 1.6; font-size: 1.05rem; }
+
+        /* --- 5. RESPONSIVE (Mobile) --- */
+        @media (max-width: 768px) {
+            .trip-card { flex-direction: column; height: auto; }
+            .trip-img { width: 100%; height: 200px; }
+            .trip-content { width: 100%; padding: 25px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="btn-back"><i class="fas fa-chevron-left"></i> Accueil</a>
+        <span class="nav-title">Notre carnet de route 🌍</span>
+    </nav>
+
+    <div class="timeline-container">
+
+        <div class="trip-card">
+            <img src="https://images.unsplash.com/photo-1552832230-c0197dd311b5?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="Rome" class="trip-img">
+            <div class="trip-content">
+                <span class="trip-year future">À venir • 2026</span>
+                <h2>Rome</h2>
+                <p>La Dolce Vita nous attend. Objectif : Le Colisée, les pizzas authentiques et l'histoire antique.</p>
+            </div>
+        </div>
+
+        <div class="trip-card">
+            <img src="images/budapest.jpg" alt="Parlement de Budapest" class="trip-img">
+            <div class="trip-content">
+                <span class="trip-year future">2025</span>
+                <h2>Budapest</h2>
+                <p>Exploration de la perle du Danube. On a hâte de tester les thermes Széchenyi et de voir le Parlement illuminé la nuit.</p>
+            </div>
+        </div>
+
+        <div class="trip-card">
+            <img src="images/antalya.jpg" alt="Antalya Côte" class="trip-img">
+            <div class="trip-content">
+                <span class="trip-year future">2025</span>
+                <h2>Antalya</h2>
+                <p>Soleil, eaux turquoises et détente sur la côte turque. Une pause bien méritée au bord de la Méditerranée.</p>
+            </div>
+        </div>
+
+        <div class="trip-card">
+            <img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="Paris" class="trip-img">
+            <div class="trip-content">
+                <span class="trip-year">2024</span>
+                <h2>Paris</h2>
+                <p>Week-end romantique dans la capitale. Montmartre, la Seine et les petits cafés parisiens.</p>
+            </div>
+        </div>
+
+        <div class="trip-card">
+            <img src="images/rimini.jpg" alt="Rimini Plage" class="trip-img">
+            <div class="trip-content">
+                <span class="trip-year">2024</span>
+                <h2>Rimini</h2>
+                <p>L'été à l'italienne. Plages à perte de vue, glaces artisanales et ambiance festive.</p>
+            </div>
+        </div>
+
+        <div class="trip-card">
+            <img src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="Londres" class="trip-img">
+            <div class="trip-content">
+                <span class="trip-year">Hiver 2023-2024</span>
+                <h2>Londres</h2>
+                <p>La magie de Noël à Londres, le shopping sur Oxford Street et le charme des pubs anglais.</p>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>
